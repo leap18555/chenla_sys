@@ -108,9 +108,9 @@ routes/
 
 | Role | Name | Email | Password | Role ID |
 | :--- | :--- | :--- | :--- | :--- |
-| Admin | System Admin | `admin@example.com` | `leap18` | `1` |
-| Manager | Branch Manager | `manager@example.com` | `leap18` | `2` |
-| Staff | Front Desk Staff | `staff@example.com` | `leap18` | `3` |
+| Admin | System Admin | `admin@example.com` | `` | `1` |
+| Manager | Branch Manager | `manager@example.com` | `` | `2` |
+| Staff | Front Desk Staff | `staff@example.com` | `` | `3` |
 
 > **Note:** Change default credentials before deploying to production.
 
