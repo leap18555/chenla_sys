@@ -57,7 +57,7 @@
             display: none !important;
         }
 
-        * {
+        html, body {
             font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
         }
 
@@ -163,7 +163,7 @@
 <body class="khmer-pattern-bg text-slate-800 antialiased min-h-screen selection:bg-[#10B981] selection:text-white">
 
 <!-- Sidebar Backdrop (Click outside to close) -->
-<div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden transition-opacity duration-300"></div>
+<div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden transition-opacity duration-300"></div>
 
 <!-- ═══════════════════════════════════════════════════════ -->
 <!-- NORMAL STANDARD ADMIN LAYOUT (Full-Height Edge-to-Edge) -->
@@ -173,7 +173,7 @@
     <!-- ═══════════════════════════════════════════════════ -->
     <!-- SIDEBAR (Off-canvas Drawer: Click to show/hide)    -->
     <!-- ═══════════════════════════════════════════════════ -->
-    <aside id="sidebar" class="fixed top-0 inset-y-0 left-0 w-72 h-screen bg-white border-r border-slate-200/90 flex flex-col justify-between shrink-0 z-50 transform -translate-x-full transition-transform duration-300 ease-in-out shadow-2xl select-none" aria-label="ផ្ទាំងម៉ឺនុយ">
+    <aside id="sidebar" class="no-print fixed top-0 inset-y-0 left-0 w-72 h-screen bg-white border-r border-slate-200/90 flex flex-col justify-between shrink-0 z-50 transform -translate-x-full transition-transform duration-300 ease-in-out shadow-2xl select-none" aria-label="ផ្ទាំងម៉ឺនុយ">
 
         <!-- Top: Logo + Navigation Links -->
         <div class="flex-1 overflow-y-auto">
@@ -210,7 +210,7 @@
                     <ul class="mt-2 space-y-1 text-xs">
                         <!-- Dashboard -->
                         <li>
-                            <a href="{{ route('user.Home') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium">
+                            <a href="{{ route('user.Home') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('user.Home') ? 'sidebar-active' : '' }}">
                                 <i class="bi bi-grid-1x2-fill text-base"></i>
                                 <span>ផ្ទាំងគ្រប់គ្រង</span>
                             </a>
@@ -218,30 +218,42 @@
 
                         @can('view-borrowers')
                         <li>
-                            <a href="{{ route('customers.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium">
+                            <a href="{{ route('customers.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('customers.index', 'customers.create', 'customers.edit', 'customers.show') ? 'sidebar-active' : '' }}">
                                 <i class="bi bi-people-fill text-base"></i>
-                                <span>អតិថិជន</span>
+                                <span>បញ្ជីអតិថិជន</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('customers.old') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('customers.old') ? 'sidebar-active' : '' }}">
+                                <i class="bi bi-person-check-fill text-base"></i>
+                                <span>អតិថិជនចាស់</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('customers.history') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('customers.history*') || request()->routeIs('customers.single-history') ? 'sidebar-active' : '' }}">
+                                <i class="bi bi-clock-history text-base"></i>
+                                <span>ប្រវត្តិអតិថិជន</span>
                             </a>
                         </li>
                         @endcan
 
                         @can('manage-loans')
                         <li>
-                            <a href="{{ route('loans.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium">
+                            <a href="{{ route('loans.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('loans.*') ? 'sidebar-active' : '' }}">
                                 <i class="bi bi-file-earmark-check text-base"></i>
                                 <span>កិច្ចសន្យាកម្ចី</span>
                             </a>
                         </li>
 
                         <li>
-                            <a href="{{ route('collaterals.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->is('collaterals*') ? 'sidebar-active' : '' }}">
+                            <a href="{{ route('collaterals.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('collaterals.*') ? 'sidebar-active' : '' }}">
                                 <i class="bi bi-safe2 text-base"></i>
                                 <span>ទ្រព្យបញ្ចាំ / ឃ្លាំង</span>
                             </a>
                         </li>
 
                         <li>
-                            <a href="{{ route('repayments.index') }}" class="sidebar-link flex items-center justify-between py-2.5 px-3 rounded-lg font-medium {{ request()->is('repayments*') ? 'sidebar-active' : '' }}">
+                            <a href="{{ route('repayments.index') }}" class="sidebar-link flex items-center justify-between py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('repayments.*') ? 'sidebar-active' : '' }}">
                                 <div class="flex items-center gap-3">
                                     <i class="bi bi-cash-coin text-base"></i>
                                     <span>ការបង់ប្រាក់សង</span>
@@ -283,14 +295,14 @@
                     <span class="px-3 text-[10px] font-bold uppercase text-slate-400 tracking-wider">ការគ្រប់គ្រងរដ្ឋបាល</span>
                     <ul class="mt-2 space-y-1 text-xs">
                         <li>
-                            <a href="{{ route('staff.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium">
+                            <a href="{{ route('staff.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('staff.*') ? 'sidebar-active' : '' }}">
                                 <i class="bi bi-person-badge text-base"></i>
                                 <span>អ្នកប្រើប្រាស់</span>
                             </a>
                         </li>
 
                         <li>
-                            <a href="{{ route('roles.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium">
+                            <a href="{{ route('roles.index') }}" class="sidebar-link flex items-center gap-3 py-2.5 px-3 rounded-lg font-medium {{ request()->routeIs('roles.*') ? 'sidebar-active' : '' }}">
                                 <i class="bi bi-shield-check text-base"></i>
                                 <span>តួនាទី និងសិទ្ធិអនុញ្ញាត</span>
                             </a>
@@ -317,24 +329,25 @@
             </div>
 
             <!-- User Profile Box -->
-            <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
+            @auth
+            <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200 shadow-sm">
                 <div class="flex items-center gap-2.5 overflow-hidden">
                     <!-- User Avatar Badge -->
-                    @if(Auth::user()->avatar)
+                    @if(Auth::user()?->avatar)
                         <img src="{{ Auth::user()->avatar_url }}" alt="avatar" class="w-8 h-8 rounded-lg object-cover border border-slate-200 shrink-0" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=0F4C5C&color=ffffff&bold=true';">
                     @else
                         <div class="w-8 h-8 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                            {{ strtoupper(substr(Auth::user()->name ?? 'SU', 0, 2)) }}
+                            {{ strtoupper(substr(Auth::user()?->name ?? 'SU', 0, 2)) }}
                         </div>
                     @endif
 
                     <!-- User Information -->
                     <div class="truncate">
                         <h3 class="font-bold text-xs text-[#0B2B40] leading-tight truncate">
-                            {{ Auth::user()->name ?? 'SuperAdmin' }}
+                            {{ Auth::user()?->name ?? 'SuperAdmin' }}
                         </h3>
                         <p class="text-[10px] text-slate-500 font-medium truncate">
-                            {{ Auth::user()->role ?? 'អ្នកគ្រប់គ្រង' }}
+                            {{ Auth::user()?->role ?? 'អ្នកគ្រប់គ្រង' }}
                         </p>
                     </div>
                 </div>
@@ -355,6 +368,7 @@
                     </form>
                 </div>
             </div>
+            @endauth
         </div>
 
     </aside>
@@ -365,18 +379,18 @@
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
 
         <!-- ── Top Navbar (Edge-to-Edge Normal Style) ── -->
-        <header class="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header class="no-print h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Sidebar Menu Toggle Button (Click to show menu) -->
                 <button onclick="toggleSidebar()" type="button" aria-label="បើកម៉ឺនុយ" title="ចុចដើម្បីបើកម៉ឺនុយ (Menu)"
-                        class="flex items-center gap-2 text-[#0B2B40] hover:text-[#0F4C5C] hover:bg-slate-100 active:bg-slate-200 px-3 py-2 rounded-xl border border-slate-200 transition-all cursor-pointer shadow-xs group">
+                        class="flex items-center gap-2 text-[#0B2B40] hover:text-[#0F4C5C] hover:bg-slate-100 active:bg-slate-200 px-3 py-2 rounded-xl border border-slate-200 transition-all cursor-pointer shadow-sm group">
                     <i class="bi bi-list text-2xl group-hover:scale-110 transition-transform text-[#0F4C5C]"></i>
                     <span class="text-xs font-bold text-[#0B2B40]">ម៉ឺនុយ</span>
                 </button>
 
                 <!-- Brand Logo in Top Navbar -->
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 group pl-1">
-                    <div class="w-9 h-9 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 group-hover:bg-[#0B2B40] transition-colors">
+                    <div class="w-9 h-9 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0 group-hover:bg-[#0B2B40] transition-colors">
                         CH
                     </div>
                     <div class="hidden md:block text-left">
@@ -389,15 +403,17 @@
                     </div>
                 </a>
 
+                @can('view-borrowers')
                 <!-- Divider -->
                 <div class="hidden sm:block h-6 w-px bg-slate-200"></div>
 
                 <!-- Quick Action Button (Positive Green matching Screenshot button) -->
                 <a href="{{ route('customers.create') }}"
-                   class="btn-chhenla-primary hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs shadow-xs">
+                   class="btn-chhenla-primary hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs shadow-sm">
                     <i class="bi bi-plus-lg text-xs"></i>
                     <span>ចុះឈ្មោះអតិថិជនថ្មី</span>
                 </a>
+                @endcan
 
                 <!-- Security Trust Badge -->
                 <div class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF7F0] border border-emerald-200 text-[#059669] text-xs font-medium">
@@ -426,14 +442,14 @@
 
                 <!-- Language Switcher -->
                 <div class="flex border border-slate-200 bg-slate-50 p-0.5 rounded-lg text-xs font-semibold">
-                    <button class="px-2 py-1 text-slate-500 hover:text-[#0B2B40] transition-colors rounded">EN</button>
-                    <button class="px-2 py-1 rounded bg-[#0F4C5C] text-white shadow-xs">ខ្មែរ</button>
+                    <button type="button" class="px-2 py-1 text-slate-500 hover:text-[#0B2B40] transition-colors rounded">EN</button>
+                    <button type="button" class="px-2 py-1 rounded bg-[#0F4C5C] text-white shadow-sm">ខ្មែរ</button>
                 </div>
 
                 <!-- Notification Bell -->
-                <button title="ការជូនដំណឹង" class="relative w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-[#0B2B40] hover:bg-slate-100 transition-all">
+                <button type="button" title="ការជូនដំណឹង" class="relative w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-[#0B2B40] hover:bg-slate-100 transition-all">
                     <i class="bi bi-bell text-sm"></i>
-                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow-xs">3</span>
+                    <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow-sm">3</span>
                 </button>
             </div>
         </header>
@@ -444,7 +460,7 @@
         </main>
 
         <!-- ── Footer (Matching screenshot bottom bar) ── -->
-        <footer class="mt-auto py-4 px-6 border-t border-slate-200/80 bg-white/80 text-center text-xs text-slate-500 flex items-center justify-center gap-1.5">
+        <footer class="no-print mt-auto py-4 px-6 border-t border-slate-200/80 bg-white/80 text-center text-xs text-slate-500 flex items-center justify-center gap-1.5">
             <i class="bi bi-shield-check text-base text-[#10B981]"></i>
             <span>© {{ date('Y') }} ធនាគារ ចេនឡា • ប្រព័ន្ធធនាគារមានសុវត្ថិភាព</span>
         </footer>
@@ -458,27 +474,6 @@
 <!-- ═══════════════════════════════════════════════════════ -->
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const currentPath = window.location.pathname;
-        const menuLinks = document.querySelectorAll("nav .sidebar-link");
-
-        menuLinks.forEach(link => {
-            link.classList.remove("sidebar-active");
-            const linkHref = link.getAttribute("href");
-
-            if (linkHref && linkHref !== "#") {
-                try {
-                    const linkPath = new URL(linkHref, window.location.origin).pathname;
-                    if (currentPath === linkPath || (linkPath !== '/' && currentPath.startsWith(linkPath))) {
-                        link.classList.add("sidebar-active");
-                    }
-                } catch (e) {
-                    if (currentPath === linkHref) {
-                        link.classList.add("sidebar-active");
-                    }
-                }
-            }
-        });
-
         if (window.lucide) {
             lucide.createIcons();
         }

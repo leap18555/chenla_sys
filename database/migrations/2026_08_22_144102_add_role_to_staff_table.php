@@ -9,18 +9,21 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-   public function up(): void
-{
-    Schema::table('staff', function (Blueprint $table) {
-        // Adding 'role' as a string with a default value
-        $table->string('role')->default('employee')->after('email');
-    });
-}
+    public function up(): void
+    {
+        if (!Schema::hasColumn('staff', 'role')) {
+            Schema::table('staff', function (Blueprint $table) {
+                $table->string('role')->default('employee')->after('email');
+            });
+        }
+    }
 
-public function down(): void
-{
-    Schema::table('staff', function (Blueprint $table) {
-        $table->dropColumn('role');
-    });
-}
+    public function down(): void
+    {
+        if (Schema::hasColumn('staff', 'role')) {
+            Schema::table('staff', function (Blueprint $table) {
+                $table->dropColumn('role');
+            });
+        }
+    }
 };

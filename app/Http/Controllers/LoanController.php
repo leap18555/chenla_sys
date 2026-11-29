@@ -16,13 +16,22 @@ class LoanController extends Controller
     /**
      * Display a listing of the loans.
      */
-    public function index()
+    public function index(Request $request)
     {
         $loans = Loan::latest()->paginate(10);
 
-        $activeTotal  = Loan::where('status', 'active')->sum('amount');
-        $pendingTotal = Loan::where('status', 'pending')->sum('amount');
-        $paidTotal    = Loan::where('status', 'paid')->sum('amount');
+        $activeTotal  = Loan::whereIn('status', ['Active', 'active'])->sum('amount');
+        $pendingTotal = Loan::whereIn('status', ['Pending', 'pending'])->sum('amount');
+        $paidTotal    = Loan::whereIn('status', ['Paid', 'paid', 'Closed', 'closed'])->sum('amount');
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess([
+                'loans'         => $loans,
+                'active_total'  => $activeTotal,
+                'pending_total' => $pendingTotal,
+                'paid_total'    => $paidTotal,
+            ], 'Loans retrieved successfully.');
+        }
 
         return view('loans.index', compact('loans', 'activeTotal', 'pendingTotal', 'paidTotal'));
     }
@@ -59,7 +68,11 @@ class LoanController extends Controller
         $data['type'] = 'Personal';
         $data['currency'] = 'USD';
 
-        Loan::create($data);
+        $loan = Loan::create($data);
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($loan, 'Loan created successfully.', 201);
+        }
 
         return redirect()->route('loans.index')->with('success', 'Loan created successfully.');
     }
@@ -67,8 +80,12 @@ class LoanController extends Controller
     /**
      * Display the specified loan.
      */
-    public function show(Loan $loan)
+    public function show(Request $request, Loan $loan)
     {
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($loan->load(['customer', 'collaterals', 'repayments']), 'Loan retrieved successfully.');
+        }
+
         return view('loans.show', compact('loan'));
     }
 
@@ -96,15 +113,24 @@ class LoanController extends Controller
 
         $loan->update($data);
 
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($loan->fresh(), 'Loan updated successfully.');
+        }
+
         return redirect()->route('loans.index')->with('success', 'Loan updated successfully.');
     }
 
     /**
      * Remove the specified loan from storage.
      */
-    public function destroy(Loan $loan)
+    public function destroy(Request $request, Loan $loan)
     {
         $loan->delete();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess(null, 'Loan deleted successfully.');
+        }
+
         return redirect()->route('loans.index')->with('success', 'Loan deleted successfully.');
     }
 

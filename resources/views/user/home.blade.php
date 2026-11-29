@@ -4,25 +4,43 @@
 
 @section('content')
 @php
-    try {
-        $activeLoansCount = \App\Models\Loan::count() ?: 276;
-        $totalLoanPrincipal = \App\Models\Loan::sum('amount') ?: 82580;
-        $collateralsCount = \App\Models\Collateral::count() ?: 312;
-        $repaymentsSum = \App\Models\Repayment::sum('amount_paid') ?: 4679;
-        $recentRepayments = \App\Models\Repayment::with(['loan.customer'])->latest()->take(6)->get();
-        $totalCustomersCount = \App\Models\Customer::count() ?: 184;
-        $totalStaffCount = \App\Models\Staff::count() ?: 28;
-    } catch (\Throwable $e) {
-        $activeLoansCount = 276;
-        $totalLoanPrincipal = 82580;
-        $collateralsCount = 312;
-        $repaymentsSum = 4679;
-        $recentRepayments = collect();
-        $totalCustomersCount = 184;
-        $totalStaffCount = 28;
-    }
+    $userName = $userName ?? (auth()->user()->name ?? 'អ្នកគ្រប់គ្រង');
+    $totalLoansCount = $totalLoansCount ?? 0;
+    $activeLoansCount = $activeLoansCount ?? 0;
+    $newLoansThisMonth = $newLoansThisMonth ?? 0;
+    $loansGrowthPct = $loansGrowthPct ?? 0.0;
+    $portfolioGrowthPct = $portfolioGrowthPct ?? 0.0;
+    $activeLoanRatioPct = $activeLoanRatioPct ?? 0.0;
+    $totalLoanPrincipal = $totalLoanPrincipal ?? 0.0;
+    $collateralsCount = $collateralsCount ?? 0;
+    $totalCollateralValue = $totalCollateralValue ?? 0.0;
+    $repaymentsCount = $repaymentsCount ?? 0;
+    $repaymentsSum = $repaymentsSum ?? 0.0;
+    $repaymentsGrowthPct = $repaymentsGrowthPct ?? 0.0;
+    $collectionProgressPct = $collectionProgressPct ?? 0.0;
+    $dueRepaymentsAmount = $dueRepaymentsAmount ?? 0.0;
+    $dueCustomersCount = $dueCustomersCount ?? 0;
+    $dueLoansCount = $dueLoansCount ?? 0;
+    $riskRatePct = $riskRatePct ?? 0.0;
+    $totalCustomersCount = $totalCustomersCount ?? 0;
+    $totalStaffCount = $totalStaffCount ?? 0;
+    $depositsCount = $depositsCount ?? 0;
+    $depositsSum = $depositsSum ?? 0.0;
+    $currentYear = $currentYear ?? now()->year;
+    $previousYear = $previousYear ?? ($currentYear - 1);
+    $currentYearKh = $currentYearKh ?? (string) $currentYear;
+    $previousYearKh = $previousYearKh ?? (string) $previousYear;
+    $currYearTotal = $currYearTotal ?? 0.0;
+    $prevYearTotal = $prevYearTotal ?? 0.0;
+    $monthlyRevenue = $monthlyRevenue ?? [];
+    $avgMonthlyGrowthPct = $avgMonthlyGrowthPct ?? 0.0;
+    $collateralBreakdown = $collateralBreakdown ?? collect();
+    $recentTransactions = $recentTransactions ?? collect();
 
-    $userName = auth()->user()->name ?? 'អ្នកគ្រប់គ្រង';
+    $loansGrowthFormatted = ($loansGrowthPct >= 0 ? '+' : '') . number_format($loansGrowthPct, 1) . '%';
+    $portfolioGrowthFormatted = ($portfolioGrowthPct >= 0 ? '+' : '') . number_format($portfolioGrowthPct, 1) . '%';
+    $repaymentsGrowthFormatted = ($repaymentsGrowthPct >= 0 ? '+' : '') . number_format($repaymentsGrowthPct, 1) . '%';
+    $avgMonthlyGrowthFormatted = ($avgMonthlyGrowthPct >= 0 ? '+' : '') . number_format($avgMonthlyGrowthPct, 1) . '%';
 @endphp
 
 <div class="space-y-6">
@@ -58,7 +76,10 @@
                 </h1>
 
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    ផ្ទាំងព័ត៌មានប្រតិបត្តិការហិរញ្ញវត្ថុ និងឥណទានធនាគារ ចេនឡា។ ស្ថានភាពកម្ចីសរុបមានកំណើន <strong class="text-[#10B981] font-bold">+12.5%</strong> ជាមួយនឹងអត្រាសងត្រឡប់ទាន់ពេលវេលាខ្ពស់។
+                    ផ្ទាំងព័ត៌មានប្រតិបត្តិការហិរញ្ញវត្ថុ និងឥណទានធនាគារ ចេនឡា។ ស្ថានភាពកម្ចីសកម្មមានចំនួន
+                    <strong class="text-[#10B981] font-bold">{{ number_format($activeLoansCount) }}/{{ number_format($totalLoansCount) }}</strong>
+                    កិច្ចសន្យា ({{ number_format($activeLoanRatioPct, 1) }}%) និងកំណើនបញ្ចេញប្រាក់ខែនេះ
+                    <strong class="text-[#10B981] font-bold">{{ $portfolioGrowthFormatted }}</strong>។
                 </p>
             </div>
 
@@ -109,14 +130,14 @@
                     {{ number_format($activeLoansCount) }}
                     <span class="text-xs font-normal text-slate-400 ml-1">កិច្ចសន្យា</span>
                 </h4>
-                <span class="text-xs font-bold text-[#10B981] bg-[#EEF7F0] px-2 py-0.5 rounded-md flex items-center gap-0.5 border border-emerald-200/60">
-                    <i class="bi bi-arrow-up-short"></i>+5.2%
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md flex items-center gap-0.5 border {{ $loansGrowthPct >= 0 ? 'text-[#10B981] bg-[#EEF7F0] border-emerald-200/60' : 'text-rose-600 bg-rose-50 border-rose-200/60' }}">
+                    <i class="bi {{ $loansGrowthPct >= 0 ? 'bi-arrow-up-short' : 'bi-arrow-down-short' }}"></i>{{ $loansGrowthFormatted }}
                 </span>
             </div>
 
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span class="flex items-center gap-1">
-                    <i class="bi bi-check-circle-fill text-[#10B981]"></i> កើនឡើង ១៤ ក្នុងខែនេះ
+                    <i class="bi bi-check-circle-fill text-[#10B981]"></i> ថ្មី {{ number_format($newLoansThisMonth) }} ក្នុងខែនេះ
                 </span>
                 <a href="{{ route('loans.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-semibold transition-colors">
                     មើលបញ្ជី &rarr;
@@ -152,7 +173,7 @@
                     <span x-show="!show" class="tracking-wider text-slate-400 font-mono text-xl group-hover:text-slate-600 transition-colors">$ ••••••••</span>
                 </h4>
                 <span class="text-xs font-semibold text-[#0F4C5C] bg-[#0F4C5C]/10 px-2 py-0.5 rounded-md border border-[#0F4C5C]/20">
-                    មានស្ថិរភាព
+                    {{ $activeLoansCount > 0 ? 'សកម្ម ' . number_format($activeLoansCount) : 'គ្មានកម្ចី' }}
                 </span>
             </div>
 
@@ -171,7 +192,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ការប្រាក់ប្រមូលបាន</span>
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ប្រាក់សងប្រមូលបានសរុប</span>
                         <button type="button" 
                                 @click="show = !show" 
                                 class="text-slate-400 hover:text-emerald-600 p-0.5 rounded transition-colors focus:outline-none" 
@@ -179,7 +200,7 @@
                             <i class="bi text-xs" :class="show ? 'bi-eye' : 'bi-eye-slash'"></i>
                         </button>
                     </div>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Monthly Interest Income</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Total Repayments Collected</p>
                 </div>
                 <span class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shadow-2xs group-hover:scale-105 transition-transform">
                     <i class="bi bi-graph-up-arrow"></i>
@@ -193,14 +214,14 @@
                     <span x-show="show" x-cloak>${{ number_format($repaymentsSum, 2) }}</span>
                     <span x-show="!show" class="tracking-wider text-slate-400 font-mono text-xl group-hover:text-slate-600 transition-colors">$ ••••••••</span>
                 </h4>
-                <span class="text-xs font-bold text-[#10B981] bg-[#EEF7F0] px-2 py-0.5 rounded-md flex items-center gap-0.5 border border-emerald-200/60">
-                    <i class="bi bi-arrow-up-short"></i>+28.4%
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md flex items-center gap-0.5 border {{ $repaymentsGrowthPct >= 0 ? 'text-[#10B981] bg-[#EEF7F0] border-emerald-200/60' : 'text-rose-600 bg-rose-50 border-rose-200/60' }}">
+                    <i class="bi {{ $repaymentsGrowthPct >= 0 ? 'bi-arrow-up-short' : 'bi-arrow-down-short' }}"></i>{{ $repaymentsGrowthFormatted }}
                 </span>
             </div>
 
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span class="flex items-center gap-1">
-                    <i class="bi bi-pie-chart-fill text-emerald-600"></i> សម្រេចបាន ៨៥% ផែនការ
+                    <i class="bi bi-pie-chart-fill text-emerald-600"></i> សម្រេចបាន {{ number_format($collectionProgressPct, 1) }}% ផែនការ
                 </span>
                 <a href="{{ route('repayments.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-semibold transition-colors">
                     ប្រវត្តិបង់ &rarr;
@@ -232,17 +253,17 @@
                 <h4 class="text-2xl sm:text-3xl font-extrabold text-[#0B2B40] tracking-tight cursor-pointer select-none inline-flex items-center" 
                     @click="show = !show" 
                     :title="show ? 'ចុចដើម្បីលាក់' : 'ចុចដើម្បីបង្ហាញ'">
-                    <span x-show="show" x-cloak>$2,456.00</span>
+                    <span x-show="show" x-cloak>${{ number_format($dueRepaymentsAmount, 2) }}</span>
                     <span x-show="!show" class="tracking-wider text-slate-400 font-mono text-xl group-hover:text-slate-600 transition-colors">$ ••••••••</span>
                 </h4>
                 <span class="text-xs font-semibold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded-md border border-amber-300/50">
-                    ១២ អតិថិជន
+                    {{ number_format($dueCustomersCount) }} អតិថិជន
                 </span>
             </div>
 
             <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span class="flex items-center gap-1 text-amber-600">
-                    <i class="bi bi-exclamation-triangle-fill"></i> តាមដានក្នុងសប្តាហ៍នេះ
+                    <i class="bi bi-exclamation-triangle-fill"></i> {{ number_format($dueLoansCount) }} កិច្ចសន្យាក្នុងខែនេះ
                 </span>
                 <a href="{{ route('loans.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-semibold transition-colors">
                     ពិនិត្យ &rarr;
@@ -280,7 +301,7 @@
                     <i class="bi bi-cash-stack"></i>
                 </div>
                 <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-900">ទទួលប្រាក់សង</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">ប្រតិបត្តិការប្រចាំថ្ងៃ</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">{{ number_format($repaymentsCount) }} ប្រតិបត្តិការ</span>
             </a>
 
             <!-- Shortcut 3: Customers -->
@@ -316,7 +337,7 @@
                     <i class="bi bi-piggy-bank"></i>
                 </div>
                 <span class="text-xs font-bold text-slate-700 group-hover:text-emerald-900">ប្រាក់បញ្ញើសន្សំ</span>
-                <span class="text-[10px] text-slate-400 mt-0.5">ការគ្រប់គ្រងគណនី</span>
+                <span class="text-[10px] text-slate-400 mt-0.5">{{ number_format($depositsCount) }} គណនី (${{ number_format($depositsSum, 2) }})</span>
             </a>
         </div>
     </div>
@@ -334,112 +355,88 @@
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#0F4C5C]"></span>
                             <h4 class="text-sm sm:text-base font-bold text-[#0B2B40]">
-                                របាយការណ៍ចំណូលការប្រាក់ប្រចាំខែ (២០២៥ - ២០២៦)
+                                របាយការណ៍ចំណូលប្រមូលបានប្រចាំខែ ({{ $previousYearKh }} - {{ $currentYearKh }})
                             </h4>
                         </div>
                         <p class="text-xs text-slate-400 mt-0.5">
-                            ការប្រៀបធៀបចំណូលការប្រាក់ និងសេវាឥណទានពីមួយខែទៅមួយខែ
+                            ការប្រៀបធៀបចំណូលប្រាក់សង និងសេវាឥណទានពីមួយខែទៅមួយខែ
                         </p>
                     </div>
 
-                    <div class="flex items-center gap-4 text-xs font-semibold">
+                    <div class="flex items-center gap-3 sm:gap-4 text-xs font-semibold flex-wrap">
                         <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200">
                             <span class="w-3 h-3 rounded-xs bg-[#0F4C5C]"></span>
-                            <span class="text-slate-700">ឆ្នាំ ២០២៦ ($32,500)</span>
+                            <span class="text-slate-700">ឆ្នាំ {{ $currentYearKh }} (${{ number_format($currYearTotal, 2) }})</span>
                         </div>
                         <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200">
                             <span class="w-3 h-3 rounded-xs bg-[#10B981]"></span>
-                            <span class="text-slate-700">ឆ្នាំ ២០២៥ ($41,200)</span>
+                            <span class="text-slate-700">ឆ្នាំ {{ $previousYearKh }} (${{ number_format($prevYearTotal, 2) }})</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Clean Styled Bar Chart Visualizer -->
-                <div class="h-64 w-full flex items-end justify-between gap-2 sm:gap-4 pt-10 pb-2 px-2 border-b border-slate-200">
-                    <!-- Jan -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$4.2k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[65%] transition-all shadow-2xs" title="2026: $4,200"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[45%] transition-all shadow-2xs" title="2025: $3,100"></div>
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-500 mt-2.5">មករា</span>
-                    </div>
+                <!-- Clean Styled Bar Chart Visualizer (12 Months Real Data) -->
+                <div class="h-64 w-full flex items-end justify-between gap-1 sm:gap-2 pt-10 pb-2 px-1 sm:px-2 border-b border-slate-200">
+                    @foreach($monthlyRevenue as $item)
+                        @php
+                            $currVal = $item['curr_amount'];
+                            $prevVal = $item['prev_amount'];
+                            $currDisplay = $currVal >= 1000
+                                ? '$' . number_format($currVal / 1000, 1) . 'k'
+                                : '$' . number_format($currVal, $currVal > 0 ? 0 : 0);
+                        @endphp
+                        <div class="flex-1 min-w-0 flex flex-col items-center h-full justify-end group cursor-pointer">
+                            <div class="text-[10px] {{ $item['is_peak'] ? 'text-[#0F4C5C] font-bold' : 'text-slate-400' }} opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono whitespace-nowrap">
+                                {{ $currDisplay }}
+                            </div>
+                            <div class="w-full max-w-[34px] flex items-end justify-center gap-0.5 sm:gap-1 h-full">
+                                @if($item['curr_height_pct'] > 0)
+                                    <div class="w-2.5 sm:w-3.5 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md transition-all shadow-2xs {{ $item['is_peak'] ? 'ring-2 ring-[#0F4C5C]/20' : '' }}"
+                                         style="height: {{ $item['curr_height_pct'] }}%"
+                                         title="{{ $currentYear }} ({{ $item['label'] }}): ${{ number_format($currVal, 2) }}"></div>
+                                @else
+                                    <div class="w-2.5 sm:w-3.5 h-1 bg-slate-200/80 rounded-t-xs transition-all"
+                                         title="{{ $currentYear }} ({{ $item['label'] }}): $0.00"></div>
+                                @endif
 
-                    <!-- Feb -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$3.8k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[50%] transition-all shadow-2xs" title="2026: $3,800"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[55%] transition-all shadow-2xs" title="2025: $4,100"></div>
+                                @if($item['prev_height_pct'] > 0)
+                                    <div class="w-2.5 sm:w-3.5 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md transition-all shadow-2xs"
+                                         style="height: {{ $item['prev_height_pct'] }}%"
+                                         title="{{ $previousYear }} ({{ $item['label'] }}): ${{ number_format($prevVal, 2) }}"></div>
+                                @else
+                                    <div class="w-2.5 sm:w-3.5 h-1 bg-emerald-100 rounded-t-xs transition-all"
+                                         title="{{ $previousYear }} ({{ $item['label'] }}): $0.00"></div>
+                                @endif
+                            </div>
+                            <span class="text-[10px] sm:text-[11px] {{ $item['is_peak'] ? 'font-bold text-[#0F4C5C]' : 'font-semibold text-slate-500' }} mt-2.5 truncate max-w-full">
+                                {{ $item['label'] }}
+                            </span>
                         </div>
-                        <span class="text-[11px] font-semibold text-slate-500 mt-2.5">កុម្ភៈ</span>
-                    </div>
-
-                    <!-- Mar -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$4.8k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[62%] transition-all shadow-2xs" title="2026: $4,800"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[40%] transition-all shadow-2xs" title="2025: $3,000"></div>
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-500 mt-2.5">មីនា</span>
-                    </div>
-
-                    <!-- Apr -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-[#0F4C5C] font-bold opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$6.5k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[85%] transition-all shadow-2xs ring-2 ring-[#0F4C5C]/20" title="2026: $6,500 (Peak)"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[50%] transition-all shadow-2xs" title="2025: $3,900"></div>
-                        </div>
-                        <span class="text-[11px] font-bold text-[#0F4C5C] mt-2.5">មេសា</span>
-                    </div>
-
-                    <!-- May -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$5.1k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[70%] transition-all shadow-2xs" title="2026: $5,100"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[45%] transition-all shadow-2xs" title="2025: $3,400"></div>
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-500 mt-2.5">ឧសភា</span>
-                    </div>
-
-                    <!-- Jun -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$5.6k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[76%] transition-all shadow-2xs" title="2026: $5,600"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[60%] transition-all shadow-2xs" title="2025: $4,500"></div>
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-500 mt-2.5">មិថុនា</span>
-                    </div>
-
-                    <!-- Jul -->
-                    <div class="flex-1 flex flex-col items-center h-full justify-end group cursor-pointer">
-                        <div class="text-[10px] text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity mb-1 font-mono">$6.0k</div>
-                        <div class="w-full max-w-[40px] flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                            <div class="w-3 sm:w-4 bg-[#0F4C5C] group-hover:bg-[#134E5E] rounded-t-md h-[80%] transition-all shadow-2xs" title="2026: $6,000"></div>
-                            <div class="w-3 sm:w-4 bg-[#10B981] group-hover:bg-[#059669] rounded-t-md h-[52%] transition-all shadow-2xs" title="2025: $3,900"></div>
-                        </div>
-                        <span class="text-[11px] font-semibold text-slate-500 mt-2.5">កក្កដា</span>
-                    </div>
+                    @endforeach
                 </div>
             </div>
 
             <!-- Footer Stats Insight -->
             <div class="pt-4 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
-                    <span>អត្រាកំណើនមធ្យមប្រចាំខែ៖ <strong class="text-[#059669] font-bold">+14.2%</strong></span>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="w-2 h-2 rounded-full {{ $avgMonthlyGrowthPct >= 0 ? 'bg-[#10B981]' : 'bg-amber-500' }}"></span>
+                    <span>អត្រាកំណើនមធ្យមប្រចាំខែ៖
+                        <strong class="{{ $avgMonthlyGrowthPct >= 0 ? 'text-[#059669]' : 'text-amber-600' }} font-bold">{{ $avgMonthlyGrowthFormatted }}</strong>
+                    </span>
                     <span class="text-slate-300">|</span>
-                    <span>អត្រាហានិភ័យទាប៖ <strong class="text-[#0F4C5C] font-semibold">1.4%</strong></span>
+                    <span>អត្រាកម្ចីដល់កំណត់បង់៖ <strong class="text-[#0F4C5C] font-semibold">{{ number_format($riskRatePct, 1) }}%</strong></span>
                 </div>
-                <a href="{{ route('loans.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-semibold inline-flex items-center gap-1 transition-colors">
-                    <span>ទាញយករបាយការណ៍លម្អិត</span>
-                    <i class="bi bi-arrow-right"></i>
-                </a>
+                @can('view-reports')
+                    <a href="{{ route('reports.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-semibold inline-flex items-center gap-1 transition-colors">
+                        <span>ទាញយករបាយការណ៍លម្អិត</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                @else
+                    <a href="{{ route('repayments.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-semibold inline-flex items-center gap-1 transition-colors">
+                        <span>ទាញយករបាយការណ៍លម្អិត</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                @endcan
             </div>
         </div>
 
@@ -458,70 +455,40 @@
 
                 <!-- Category Progress Bars -->
                 <div class="space-y-4 mt-5">
-                    
-                    <!-- Item 1: Vehicles -->
-                    <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60">
-                        <div class="flex justify-between text-xs mb-2">
-                            <span class="font-bold text-slate-800 flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center text-xs">
-                                    <i class="bi bi-car-front-fill"></i>
+                    @forelse($collateralBreakdown as $category)
+                        <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60">
+                            <div class="flex justify-between text-xs mb-2 gap-2">
+                                <span class="font-bold text-slate-800 flex items-center gap-2 min-w-0">
+                                    <span class="w-6 h-6 rounded-md {{ $category['badge_class'] }} flex items-center justify-center text-xs shrink-0">
+                                        <i class="bi {{ $category['icon'] }}"></i>
+                                    </span>
+                                    <span class="truncate">{{ $category['type'] }} ({{ $category['count'] }})</span>
                                 </span>
-                                <span>យានយន្ត និងកាតគ្រី</span>
-                            </span>
-                            <div class="text-right">
-                                <span class="font-bold text-[#0B2B40]">55%</span>
-                                <span class="text-[11px] text-slate-400 block">$45,400</span>
+                                <div class="text-right shrink-0">
+                                    <span class="font-bold text-[#0B2B40]">{{ number_format($category['percentage'], 1) }}%</span>
+                                    <span class="text-[11px] text-slate-400 block">${{ number_format($category['total_value'], 2) }}</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div class="bg-gradient-to-r {{ $category['bar_class'] }} h-full rounded-full transition-all duration-500"
+                                     style="width: {{ min(100, max(0, $category['percentage'])) }}%"></div>
                             </div>
                         </div>
-                        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-                            <div class="bg-gradient-to-r from-[#0B2B40] to-[#0F4C5C] h-full rounded-full transition-all duration-500" style="width: 55%"></div>
+                    @empty
+                        <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400 space-y-2">
+                            <i class="bi bi-safe2 text-2xl text-slate-300 block"></i>
+                            <p>មិនទាន់មានទ្រព្យបញ្ចាំក្នុងឃ្លាំងនៅឡើយទេ</p>
+                            <a href="{{ route('collaterals.create') }}" class="inline-flex items-center gap-1 text-[#0F4C5C] hover:text-[#10B981] font-semibold">
+                                <span>+ បញ្ចូលទ្រព្យបញ្ចាំថ្មី</span>
+                            </a>
                         </div>
-                    </div>
-
-                    <!-- Item 2: Gold & Jewelry -->
-                    <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60">
-                        <div class="flex justify-between text-xs mb-2">
-                            <span class="font-bold text-slate-800 flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">
-                                    <i class="bi bi-gem"></i>
-                                </span>
-                                <span>មាស និងគ្រឿងអលង្ការ</span>
-                            </span>
-                            <div class="text-right">
-                                <span class="font-bold text-[#0B2B40]">30%</span>
-                                <span class="text-[11px] text-slate-400 block">$24,780</span>
-                            </div>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-                            <div class="bg-gradient-to-r from-emerald-500 to-[#10B981] h-full rounded-full transition-all duration-500" style="width: 30%"></div>
-                        </div>
-                    </div>
-
-                    <!-- Item 3: Electronics -->
-                    <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/60">
-                        <div class="flex justify-between text-xs mb-2">
-                            <span class="font-bold text-slate-800 flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center text-xs">
-                                    <i class="bi bi-laptop"></i>
-                                </span>
-                                <span>គ្រឿងអេឡិចត្រូនិក</span>
-                            </span>
-                            <div class="text-right">
-                                <span class="font-bold text-[#0B2B40]">15%</span>
-                                <span class="text-[11px] text-slate-400 block">$12,400</span>
-                            </div>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-                            <div class="bg-gradient-to-r from-amber-400 to-amber-500 h-full rounded-full transition-all duration-500" style="width: 15%"></div>
-                        </div>
-                    </div>
-
+                    @endforelse
                 </div>
             </div>
 
             <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                 <span class="text-slate-500">
-                    ទ្រព្យសរុប៖ <strong class="text-[#0B2B40] font-bold">{{ number_format($collateralsCount) }} មុខ</strong>
+                    ទ្រព្យសរុប៖ <strong class="text-[#0B2B40] font-bold">{{ number_format($collateralsCount) }} មុខ (${{ number_format($totalCollateralValue, 2) }})</strong>
                 </span>
                 <a href="{{ route('collaterals.index') }}" class="text-[#0F4C5C] hover:text-[#10B981] font-bold inline-flex items-center gap-1 transition-colors">
                     <span>ពិនិត្យមើលឃ្លាំង</span>
@@ -547,7 +514,7 @@
                     </h4>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5">
-                    បញ្ជីប្រតិបត្តិការបញ្ចេញកម្ចី ការទទួលប្រាក់សង និងបិទកិច្ចសន្យាប្រចាំថ្ងៃ
+                    បញ្ជីប្រតិបត្តិការបញ្ចេញកម្ចី ការទទួលប្រាក់សង និងប្រាក់បញ្ញើសន្សំជាក់ស្តែងក្នុងប្រព័ន្ធ
                 </p>
             </div>
 
@@ -575,164 +542,58 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs">
-                    @forelse($recentRepayments as $repayment)
+                    @forelse($recentTransactions as $tx)
                         <tr class="hover:bg-slate-50/70 transition-colors group">
                             <!-- Tx ID -->
                             <td class="py-4 px-6 whitespace-nowrap font-mono font-bold text-[#0F4C5C]">
-                                #TRX-{{ str_pad($repayment->id, 5, '0', STR_PAD_LEFT) }}
+                                {{ $tx['code'] }}
                             </td>
 
-                            <!-- Payment Type -->
+                            <!-- Transaction Type -->
                             <td class="py-4 px-6 whitespace-nowrap font-semibold text-slate-800">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
-                                        <i class="bi bi-arrow-down-left"></i>
+                                    <span class="w-7 h-7 rounded-lg {{ $tx['icon_class'] }} flex items-center justify-center text-xs">
+                                        <i class="bi {{ $tx['icon'] }}"></i>
                                     </span>
-                                    <span>{{ $repayment->payment_type ?? 'បង់ប្រាក់ការប្រាក់ប្រចាំខែ' }}</span>
+                                    <span>{{ $tx['title'] }}</span>
                                 </div>
                             </td>
 
                             <!-- Customer Name -->
                             <td class="py-4 px-6 whitespace-nowrap">
                                 <div class="font-bold text-slate-700">
-                                    {{ $repayment->loan->customer->name ?? 'អតិថិជនទូទៅ' }}
+                                    {{ $tx['customer_name'] }}
                                 </div>
-                                @if(!empty($repayment->loan->customer->phone))
+                                @if(!empty($tx['customer_phone']))
                                     <div class="text-[10px] text-slate-400">
-                                        {{ $repayment->loan->customer->phone }}
+                                        {{ $tx['customer_phone'] }}
                                     </div>
                                 @endif
                             </td>
 
                             <!-- Date -->
                             <td class="py-4 px-6 whitespace-nowrap text-slate-500">
-                                {{ $repayment->payment_date ? \Carbon\Carbon::parse($repayment->payment_date)->format('d/m/Y') : ($repayment->created_at ? $repayment->created_at->format('d/m/Y, h:i A') : 'ថ្ងៃនេះ') }}
+                                {{ $tx['date_display'] }}
                             </td>
 
                             <!-- Status -->
                             <td class="py-4 px-6 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF7F0] text-[#059669] border border-emerald-200/70">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                                    <span>ជោគជ័យ</span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $tx['status_badge'] }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $tx['dot_class'] }}"></span>
+                                    <span>{{ $tx['status_label'] }}</span>
                                 </span>
                             </td>
 
                             <!-- Amount -->
-                            <td class="py-4 px-6 whitespace-nowrap text-right font-extrabold text-sm text-[#059669]">
-                                +${{ number_format($repayment->amount_paid, 2) }} USD
+                            <td class="py-4 px-6 whitespace-nowrap text-right font-extrabold text-sm {{ $tx['direction'] === 'in' ? 'text-[#059669]' : 'text-[#0B2B40]' }}">
+                                {{ $tx['direction'] === 'in' ? '+' : '-' }}${{ number_format($tx['amount'], 2) }} USD
                             </td>
                         </tr>
                     @empty
-                        <!-- Default High Fidelity Sample Records -->
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-4 px-6 whitespace-nowrap font-mono font-bold text-[#0F4C5C]">
-                                #TRX-08094
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap font-semibold text-slate-800">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
-                                        <i class="bi bi-arrow-down-left"></i>
-                                    </span>
-                                    <span>បង់ប្រាក់ការប្រាក់ប្រចាំខែ</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <div class="font-bold text-slate-700">សុខ ចាន់ថា</div>
-                                <div class="text-[10px] text-slate-400">012 345 678</div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">ថ្ងៃនេះ, 10:30 ព្រឹក</td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF7F0] text-[#059669] border border-emerald-200/70">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                                    <span>ជោគជ័យ</span>
-                                </span>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-right font-extrabold text-sm text-[#059669]">
-                                +$82.60 USD
-                            </td>
-                        </tr>
-
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-4 px-6 whitespace-nowrap font-mono font-bold text-[#0F4C5C]">
-                                #TRX-08093
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap font-semibold text-slate-800">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
-                                        <i class="bi bi-check2-circle"></i>
-                                    </span>
-                                    <span>លស់ទ្រព្យបញ្ចាំ (បិទកិច្ចសន្យា)</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <div class="font-bold text-slate-700">លី ម៉េងហួរ</div>
-                                <div class="text-[10px] text-slate-400">098 765 432</div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">ថ្ងៃនេះ, 09:15 ព្រឹក</td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF7F0] text-[#059669] border border-emerald-200/70">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                                    <span>ជោគជ័យ</span>
-                                </span>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-right font-extrabold text-sm text-[#059669]">
-                                +$270.69 USD
-                            </td>
-                        </tr>
-
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-4 px-6 whitespace-nowrap font-mono font-bold text-[#0F4C5C]">
-                                #TRX-08092
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap font-semibold text-slate-800">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center text-xs">
-                                        <i class="bi bi-arrow-up-right"></i>
-                                    </span>
-                                    <span>បញ្ចេញប្រាក់កម្ចីថ្មី (ម៉ូតូ Honda)</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <div class="font-bold text-slate-700">ជា សុវណ្ណារិទ្ធ</div>
-                                <div class="text-[10px] text-slate-400">077 112 233</div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">ម្សិលមិញ, 03:45 រសៀល</td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-                                    <span>បានបើកប្រាក់</span>
-                                </span>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-right font-extrabold text-sm text-[#0B2B40]">
-                                -$850.00 USD
-                            </td>
-                        </tr>
-
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-4 px-6 whitespace-nowrap font-mono font-bold text-[#0F4C5C]">
-                                #TRX-08091
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap font-semibold text-slate-800">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
-                                        <i class="bi bi-arrow-down-left"></i>
-                                    </span>
-                                    <span>បង់ប្រាក់ដើម និងការប្រាក់</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <div class="font-bold text-slate-700">ចាន់ ដារ៉ា</div>
-                                <div class="text-[10px] text-slate-400">089 990 011</div>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-slate-500">ម្សិលមិញ, 01:20 រសៀល</td>
-                            <td class="py-4 px-6 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#EEF7F0] text-[#059669] border border-emerald-200/70">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                                    <span>ជោគជ័យ</span>
-                                </span>
-                            </td>
-                            <td class="py-4 px-6 whitespace-nowrap text-right font-extrabold text-sm text-[#059669]">
-                                +$637.91 USD
+                        <tr>
+                            <td colspan="6" class="py-10 px-6 text-center text-slate-400">
+                                <i class="bi bi-inbox text-2xl text-slate-300 block mb-2"></i>
+                                មិនទាន់មានប្រតិបត្តិការហិរញ្ញវត្ថុនៅឡើយទេ
                             </td>
                         </tr>
                     @endforelse
@@ -744,7 +605,7 @@
         <div class="p-4 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
             <span class="flex items-center gap-2">
                 <i class="bi bi-info-circle text-[#0F4C5C]"></i>
-                <span>ទិន្នន័យត្រូវបានធ្វើបច្ចុប្បន្នភាពតាមពេលវេលាជាក់ស្តែង (Real-time synchronization)</span>
+                <span>ទិន្នន័យត្រូវបានទាញយកផ្ទាល់ពីមូលដ្ឋានទិន្នន័យ (Live Database Synchronization)</span>
             </span>
             <a href="{{ route('repayments.index') }}" class="font-bold text-[#0F4C5C] hover:text-[#10B981] transition-colors">
                 ចូលទៅកាន់ទំព័រប្រតិបត្តិការលម្អិត &rarr;

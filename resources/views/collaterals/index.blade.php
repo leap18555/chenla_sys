@@ -6,7 +6,7 @@
 @php
     $totalCollaterals = $collaterals->count();
     $totalValue = $collaterals->sum('value');
-    $vaultedCollaterals = $collaterals->where('status', 'កំពុងរក្សាទុក');
+    $vaultedCollaterals = $collaterals->filter(fn($c) => in_array((string) $c->status, ['កំពុងរក្សាទុក', 'in_storage'], true));
     $vaultedCount = $vaultedCollaterals->count();
     $vaultedValue = $vaultedCollaterals->sum('value');
     $releasedCollaterals = $collaterals->where('status', 'បានដកវិញ');

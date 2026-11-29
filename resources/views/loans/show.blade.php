@@ -64,17 +64,29 @@
 
     <div class="max-w-7xl mx-auto space-y-6">
 
-    <!-- PRINT ONLY HEADER -->
-    <div class="hidden print-only mb-6 border-b-2 border-slate-800 pb-4">
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900">ធនាគារ ចេនឡា (CHHENLA BANK)</h1>
-                <p class="text-xs text-slate-600">កាលវិភាគសងប្រាក់កម្ចីផ្លូវការ | Official Amortization Schedule</p>
+    <!-- PRINT ONLY HEADER (A4 Official Repayment Schedule Header) -->
+    <div class="hidden print-only mb-4 pb-3 border-b-2 border-[#0B2B40]">
+        <div class="flex justify-between items-start gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                    CH
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-[#0B2B40] leading-tight">ធនាគារ ចេនឡា (CHHENLA BANK PLC.)</h1>
+                    <p class="text-[11px] text-slate-600">តារាងកាលវិភាគសងប្រាក់កម្ចីផ្លូវការ | Official Loan Repayment Schedule</p>
+                </div>
             </div>
-            <div class="text-right text-xs text-slate-500">
+            <div class="text-right text-[10px] text-slate-600 leading-relaxed">
+                <p>លេខកូដកិច្ចសន្យា: <span class="font-bold text-slate-900">{{ $loanCode }}</span></p>
                 <p>កាលបរិច្ឆេទបោះពុម្ព: <span class="font-semibold text-slate-800">{{ now()->format('d M Y, h:i A') }}</span></p>
-                <p>លេខកូដកិច្ចសន្យា: <span class="font-bold text-slate-800">{{ $loanCode }}</span></p>
             </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-200 grid grid-cols-4 gap-2 text-[10px] text-slate-700">
+            <div><span class="text-slate-500">អតិថិជន:</span> <strong class="text-slate-900">{{ $customerName }}</strong></div>
+            <div><span class="text-slate-500">ទូរស័ព្ទ:</span> <strong class="text-slate-900">{{ $customer->phone ?? '-' }}</strong></div>
+            <div><span class="text-slate-500">ប្រាក់ដើម:</span> <strong class="text-slate-900">{{ $currencySymbol }}{{ number_format($principal, 2) }}</strong></div>
+            <div><span class="text-slate-500">អត្រា / រយៈពេល:</span> <strong class="text-slate-900">{{ number_format($annualRate, 2) }}% • {{ $months }} ខែ</strong></div>
         </div>
     </div>
 
@@ -162,7 +174,7 @@
         </div>
 
         {{-- CUSTOMER PROFILE & LOAN OVERVIEW HERO CARD --}}
-        <div class="rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_20px_rgb(15,41,66,0.03)] overflow-hidden">
+        <div class="no-print rounded-2xl bg-white border border-slate-200/80 shadow-[0_4px_20px_rgb(15,41,66,0.03)] overflow-hidden">
             {{-- Top Accent Brand Gradient --}}
             <div class="h-1.5 w-full bg-gradient-to-r from-[#142d42] via-[#1e5158] to-[#4caf7c]"></div>
 
@@ -275,7 +287,7 @@
         </div>
 
         {{-- 8 KEY FINANCIAL METRIC CARDS --}}
-        <div>
+        <div class="no-print">
             <div class="flex items-center justify-between mb-3 px-1">
                 <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
                     <i class="bi bi-grid-fill text-teal-600"></i>
@@ -438,10 +450,10 @@
         </div>
 
         {{-- REPAYMENT SCHEDULE TABLE CONTAINER --}}
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(15,41,66,0.04)] overflow-hidden">
+        <div class="print-repayment-card bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(15,41,66,0.04)] overflow-hidden">
             
             {{-- Table Card Header --}}
-            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50/50 to-white">
+            <div class="print-table-header p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50/50 to-white">
                 <div>
                     <h3 class="text-base sm:text-lg font-bold text-[#0B2B40] flex items-center gap-2">
                         <i class="bi bi-calendar4-week text-[#0F4C5C]"></i>
@@ -617,7 +629,7 @@
         </div>
 
         {{-- PRINT SIGNATURE FOOTER AREA (Visible only when printed) --}}
-        <div class="hidden print-only mt-12 pt-8 border-t border-slate-300">
+        <div class="hidden print-only print-signature mt-8 pt-6 border-t border-slate-300">
             <div class="grid grid-cols-2 gap-8 text-center text-xs">
                 <div>
                     <p class="font-bold text-slate-800 mb-16">ហត្ថលេខា និងឈ្មោះអតិថិជន (Borrower)</p>
@@ -653,7 +665,7 @@
     {{-- MODAL: RECORD MONTHLY REPAYMENT --}}
     <div x-show="showPayModal" 
          x-cloak
-         class="fixed inset-0 z-50 overflow-y-auto"
+         class="no-print fixed inset-0 z-50 overflow-y-auto"
          role="dialog" 
          aria-modal="true">
         
@@ -789,12 +801,21 @@
     @media print {
         @page {
             size: A4 portrait;
-            margin: 12mm 15mm;
+            margin: 10mm 12mm;
         }
-        body {
-            background: white !important;
-            color: black !important;
-            font-size: 11px !important;
+        html, body {
+            background: #ffffff !important;
+            background-image: none !important;
+            color: #0f172a !important;
+            font-size: 10.5px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        main {
+            padding: 0 !important;
+            margin: 0 !important;
         }
         .no-print {
             display: none !important;
@@ -802,23 +823,50 @@
         .print-only {
             display: block !important;
         }
+        .print-repayment-card {
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+        }
+        .print-table-header {
+            padding: 0 0 8px 0 !important;
+            border-bottom: none !important;
+            background: #ffffff !important;
+        }
+        .overflow-x-auto {
+            overflow: visible !important;
+        }
         table {
             width: 100% !important;
             border-collapse: collapse !important;
+            font-size: 10.5px !important;
+        }
+        thead {
+            display: table-header-group;
+        }
+        tfoot {
+            display: table-row-group;
+        }
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         th, td {
             border: 1px solid #cbd5e1 !important;
-            padding: 6px 8px !important;
+            padding: 5px 7px !important;
         }
         thead tr {
             background-color: #f1f5f9 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+            color: #0f172a !important;
         }
         tfoot tr {
             background-color: #e2e8f0 !important;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
+        }
+        .print-signature {
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
         .shadow-sm, .shadow-md, .shadow-lg, .shadow-xs, .shadow-2xl {
             box-shadow: none !important;

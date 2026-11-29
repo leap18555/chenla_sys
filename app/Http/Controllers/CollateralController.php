@@ -9,13 +9,29 @@ use Illuminate\Http\Request;
 
 class CollateralController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $collaterals = Collateral::with(['customer', 'loan'])->latest()->get();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($collaterals, 'Collaterals retrieved successfully.');
+        }
+
         $customers = Customer::orderBy('name')->get();
         $loans = Loan::with('customer')->latest()->get();
 
         return view('collaterals.index', compact('collaterals', 'customers', 'loans'));
+    }
+
+    public function show(Request $request, $id)
+    {
+        $collateral = Collateral::with(['customer', 'loan'])->findOrFail($id);
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($collateral, 'Collateral retrieved successfully.');
+        }
+
+        return redirect()->route('collaterals.index');
     }
 
     public function create()
@@ -45,7 +61,11 @@ class CollateralController extends Controller
             $validated['reference_document'] = $path;
         }
 
-        Collateral::create($validated);
+        $collateral = Collateral::create($validated);
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($collateral, 'Collateral saved successfully.', 201);
+        }
 
         return redirect()->route('collaterals.index')->with('success', 'ទ្រព្យបញ្ចាំថ្មីត្រូវបានរក្សាទុកដោយជោគជ័យ (Collateral saved successfully).');
     }
@@ -73,13 +93,21 @@ class CollateralController extends Controller
 
         $collateral->update($validated);
 
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($collateral->fresh(), 'Collateral updated successfully.');
+        }
+
         return redirect()->route('collaterals.index')->with('success', 'ព័ត៌មានទ្រព្យបញ្ចាំត្រូវបានកែប្រែដោយជោគជ័យ (Collateral updated successfully).');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $collateral = Collateral::findOrFail($id);
         $collateral->delete();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess(null, 'Collateral deleted successfully.');
+        }
 
         return redirect()->route('collaterals.index')->with('success', 'ទ្រព្យបញ្ចាំត្រូវបានលុបដោយជោគជ័យ (Collateral deleted successfully).');
     }

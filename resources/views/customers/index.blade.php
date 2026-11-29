@@ -68,10 +68,24 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0">
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <!-- Link to Old Customers Page -->
+                    <a href="{{ route('customers.old') }}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#142d42] bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all shadow-xs">
+                        <i class="bi bi-person-check-fill text-[#1e5158]"></i>
+                        <span>អតិថិជនចាស់</span>
+                    </a>
+
+                    <!-- Link to Customer History Page -->
+                    <a href="{{ route('customers.history') }}"
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#142d42] bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all shadow-xs">
+                        <i class="bi bi-clock-history text-[#3f996a]"></i>
+                        <span>ប្រវត្តិអតិថិជន</span>
+                    </a>
+
                     <!-- Link to Create Customer Page -->
                     <a href="{{ route('customers.create') }}"
-                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#4caf7c] hover:bg-[#3f996a] active:scale-[0.98] transition-all shadow-sm">
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#4caf7c] hover:bg-[#3f996a] active:scale-[0.98] transition-all shadow-sm">
                         <i class="bi bi-plus-lg"></i>
                         <span>ចុះឈ្មោះអតិថិជនថ្មី</span>
                     </a>
@@ -262,7 +276,19 @@
 
                             <!-- Actions -->
                             <td class="px-6 py-4 whitespace-nowrap text-right">
-                                <div class="flex justify-end gap-2">
+                                <div class="flex justify-end items-center gap-1.5">
+                                    <a href="{{ route('customers.show', $customer->id) }}"
+                                       title="មើលព័ត៌មានលម្អិត"
+                                       class="w-8 h-8 rounded-lg bg-white text-slate-600 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 transition-all inline-flex items-center justify-center">
+                                        <i class="bi bi-eye text-xs"></i>
+                                    </a>
+
+                                    <a href="{{ route('customers.single-history', $customer->id) }}"
+                                       title="ប្រវត្តិប្រតិបត្តិការ"
+                                       class="w-8 h-8 rounded-lg bg-white text-slate-600 hover:text-teal-600 hover:bg-teal-50 border border-slate-200 transition-all inline-flex items-center justify-center">
+                                        <i class="bi bi-clock-history text-xs"></i>
+                                    </a>
+
                                     <a href="{{ route('customers.edit', $customer->id) }}"
                                        class="px-2.5 py-1.5 rounded-lg bg-white text-slate-600 hover:bg-slate-50 hover:text-[#142d42] border border-slate-200 transition-all inline-flex items-center gap-1 text-xs font-medium">
                                         <i class="bi bi-pencil-square"></i>

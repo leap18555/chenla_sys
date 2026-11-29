@@ -76,7 +76,7 @@ Route::name('api.')->group(function () {
         Route::middleware(['can:manage-loans'])->group(function () {
             Route::apiResource('loans', LoanController::class);
             Route::apiResource('collaterals', CollateralController::class);
-            Route::apiResource('repayments', RepaymentController::class);
+            Route::apiResource('repayments', RepaymentController::class)->only(['index', 'store']);
 
             // Transactions & Deposits
             Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');

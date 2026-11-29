@@ -50,8 +50,8 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('dashboard');
     });
 
-    // Logout Route (គាំទ្រទាំង POST និង GET ដើម្បីងាយស្រួលតេស្ត)
-    Route::match(['get', 'post'], '/logout', [UserController::class, 'logout'])->name('logout');
+    // Logout Route
+    Route::post('/logout', [UserController::class, 'logout'])->name('logout');
 
     // Admin Dashboard
     Route::get('/admin_dashboard', [AdminController::class, 'admin_dashboard'])->name('admin.dashboard');
@@ -63,9 +63,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     // Dashboards
-    Route::get('/user/home', function () {
-        return view('user.home');
-    })->name('user.Home');
+    Route::get('/user/home', [DashboardController::class, 'index'])->name('user.Home');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -80,6 +78,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Borrowers / Customers Management
     Route::middleware(['can:view-borrowers'])->group(function () {
+        Route::get('customers/old', [CustomersController::class, 'oldCustomers'])->name('customers.old');
+        Route::get('customers/history', [CustomersController::class, 'history'])->name('customers.history');
+        Route::get('customers/{id}/history', [CustomersController::class, 'history'])->name('customers.single-history');
         Route::resource('customers', CustomersController::class);
     });
 

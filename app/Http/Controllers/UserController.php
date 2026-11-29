@@ -64,7 +64,7 @@ class UserController extends Controller
         $user = Auth::user();
         $isAdmin = method_exists($user, 'isAdmin') ? $user->isAdmin() : ($user->role == 1);
 
-        $redirectUrl = $isAdmin ? route('user.Home') : route('user.Home');
+        $redirectUrl = route('user.Home');
 
         // ប្រសិនបើហៅតាម API / Postman / AJAX ឱ្យបោះជា JSON
         if ($isApiRequest) {
@@ -159,5 +159,21 @@ class UserController extends Controller
         }
 
         return redirect()->route('login');
+    }
+
+    /**
+     * User home / dashboard summary (GET /api/user/home)
+     */
+    public function dashboard(Request $request): JsonResponse|View
+    {
+        $user = $request->user();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess([
+                'user' => $user,
+            ], 'User dashboard loaded.');
+        }
+
+        return view('user.home', compact('user'));
     }
 }

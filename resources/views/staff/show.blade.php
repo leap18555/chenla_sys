@@ -108,11 +108,11 @@
         </div>
 
         <!-- Avatar & Basic Info Header Strip -->
-        <div class="px-6 sm:px-8 pb-6 border-b border-slate-100 relative">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-14 sm:-mt-16">
+        <div class="px-6 sm:px-8 pt-5 pb-6 border-b border-slate-100 relative">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <!-- Avatar & Identity -->
-                <div class="flex items-end gap-5">
-                    <div class="relative">
+                <div class="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-5">
+                    <div class="relative -mt-16 sm:-mt-20 self-start shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#0B2B40] via-[#0F4C5C] to-[#0A2233] text-white flex items-center justify-center font-extrabold text-3xl shadow-lg ring-4 ring-white shrink-0">
                             {{ $initials }}
                         </div>
@@ -125,7 +125,7 @@
                         @endif
                     </div>
 
-                    <div class="mb-2">
+                    <div>
                         <div class="flex items-center gap-2.5 flex-wrap">
                             <h1 class="text-xl sm:text-2xl font-extrabold text-[#0B2B40] tracking-tight">
                                 {{ $staff->name }}
@@ -157,7 +157,7 @@
                 </div>
 
                 <!-- Role Badge Pill -->
-                <div class="mb-2">
+                <div class="shrink-0">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border {{ $roleInfo['badge'] }}">
                         <i class="bi {{ $roleInfo['icon'] }}"></i>
                         <span>{{ $roleInfo['name'] }}</span>

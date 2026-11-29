@@ -21,7 +21,14 @@ class RepaymentController extends Controller
         }
 
         $repayments = $query->get();
-        $activeLoansCount = Loan::where('status', 'active')->count();
+        $activeLoansCount = Loan::whereIn('status', ['Active', 'active'])->count();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess([
+                'repayments'         => $repayments,
+                'active_loans_count' => $activeLoansCount,
+            ], 'Repayments retrieved successfully.');
+        }
 
         return view('repayments.index', compact('repayments', 'activeLoansCount'));
     }
@@ -33,7 +40,7 @@ class RepaymentController extends Controller
     {
         // Fetch active loans with customer details
         $loans = Loan::with('customer')
-            ->where('status', 'active')
+            ->whereIn('status', ['Active', 'active'])
             ->get();
 
         $selectedLoanId = $request->query('loan_id', '');
@@ -64,21 +71,27 @@ class RepaymentController extends Controller
         $validated['penalty_amount'] = $request->input('penalty_amount') ?? 0.00;
 
         // 3. Optional Bonus Business Logic: Deduct the paid amount from the loan balance
-        DB::transaction(function () use ($validated) {
+        $repayment = DB::transaction(function () use ($validated) {
             // Save the repayment log
-            Repayment::create($validated);
+            $repayment = Repayment::create($validated);
 
             // Find the loan object and subtract the incoming payment from total_payable
             $loan = Loan::findOrFail($validated['loan_id']);
             $loan->total_payable -= $validated['amount_paid'];
 
-            // If the customer fully cleared the debt, flip status to closed automatically
+            // If the customer fully cleared the debt, mark loan status as Paid (matching loans.status enum)
             if ($loan->total_payable <= 0) {
                 $loan->total_payable = 0;
-                $loan->status = 'closed';
+                $loan->status = 'Paid';
             }
             $loan->save();
+
+            return $repayment;
         });
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($repayment->load('loan'), 'Repayment recorded successfully.', 201);
+        }
 
         // 4. Redirect back or to specified route with a success banner notice
         $redirectUrl = $request->input('redirect_to', route('repayments.index'));

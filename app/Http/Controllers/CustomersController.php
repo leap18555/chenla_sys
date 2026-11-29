@@ -4,15 +4,81 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Customer;
+use App\Models\Loan;
+use App\Models\Repayment;
+use App\Models\Collateral;
+use App\Models\Deposit;
 use Illuminate\Support\Facades\Storage;
 
 class CustomersController extends Controller
 {
     // LIST
-    public function index()
+    public function index(Request $request)
     {
         $customers = Customer::all();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($customers, 'Customers retrieved successfully.');
+        }
+
         return view('customers.index', compact('customers'));
+    }
+
+    // OLD / RETURNING CUSTOMERS DIRECTORY & CREDIT PROFILES
+    public function oldCustomers(Request $request)
+    {
+        // Load all customers with relationship records
+        $customers = Customer::with(['loans.repayments', 'collaterals'])
+            ->latest()
+            ->get();
+
+        // Calculate summary metrics (case-insensitive across Active / Paid / Closed)
+        $isActiveLoan = fn ($loan) => strcasecmp((string) $loan->status, 'Active') === 0;
+        $isPaidLoan = fn ($loan) => in_array(strtolower((string) $loan->status), ['paid', 'closed', 'completed'], true);
+
+        $totalCustomers = $customers->count();
+        $borrowerCustomers = $customers->filter(fn ($c) => $c->loans->count() > 0);
+        $activeBorrowers = $customers->filter(fn ($c) => $c->loans->contains($isActiveLoan));
+        $closedBorrowers = $customers->filter(
+            fn ($c) => $c->loans->isNotEmpty()
+                && ! $c->loans->contains($isActiveLoan)
+                && $c->loans->contains($isPaidLoan)
+        );
+
+        $totalLifetimeBorrowed = $customers->sum(fn($c) => $c->loans->sum('amount'));
+        $totalLifetimeRepaid = $customers->sum(fn($c) => $c->loans->sum(fn($l) => $l->repayments->sum('amount_paid')));
+
+        return view('customers.old', compact(
+            'customers',
+            'totalCustomers',
+            'borrowerCustomers',
+            'activeBorrowers',
+            'closedBorrowers',
+            'totalLifetimeBorrowed',
+            'totalLifetimeRepaid'
+        ));
+    }
+
+    // CUSTOMER FINANCIAL & TRANSACTION HISTORY
+    public function history(Request $request, $id = null)
+    {
+        $customerId = $id ?? $request->get('customer_id');
+        $customers = Customer::with(['loans.repayments', 'collaterals'])->orderBy('name')->get();
+
+        $selectedCustomer = null;
+        if ($customerId) {
+            $selectedCustomer = Customer::with([
+                'loans.repayments',
+                'collaterals'
+            ])->find($customerId);
+        }
+
+        // Default to first customer if none specified
+        if (!$selectedCustomer && $customers->isNotEmpty()) {
+            $selectedCustomer = $customers->first();
+        }
+
+        return view('customers.history', compact('customers', 'selectedCustomer'));
     }
 
     // CREATE PAGE (កែសម្រួលត្រង់នេះ)
@@ -67,13 +133,21 @@ class CustomersController extends Controller
             $filteredData = array_intersect_key($validatedData, array_flip($allowedFields));
 
             // 5. Secure Database Mass Creation using matching fields
-            Customer::create($filteredData);
+            $customer = Customer::create($filteredData);
+
+            if ($this->isApiRequest($request)) {
+                return $this->apiSuccess($customer, 'Customer profile registered safely!', 201);
+            }
 
             return redirect()
                 ->route('customers.index')
                 ->with('success', 'Customer profile registered safely!');
 
         } catch (\Exception $e) {
+            if ($this->isApiRequest($request)) {
+                return $this->apiError('Database Error: ' . $e->getMessage(), 500);
+            }
+
             return back()
                 ->with('error', 'Database Error: ' . $e->getMessage())
                 ->withInput();
@@ -81,9 +155,14 @@ class CustomersController extends Controller
     }
 
     // SHOW
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $item = Customer::findOrFail($id);
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($item, 'Customer retrieved successfully.');
+        }
+
         return view('customers.detail', compact('item'));
     }
 
@@ -149,13 +228,17 @@ class CustomersController extends Controller
 
         $customer->save();
 
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess($customer->fresh(), 'Customer updated successfully.');
+        }
+
         return redirect()
             ->route('customers.index')
             ->with('success', 'Customer updated successfully');
     }
 
     // DELETE
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $customer = Customer::findOrFail($id);
 
@@ -168,6 +251,10 @@ class CustomersController extends Controller
         }
 
         $customer->delete();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess(null, 'Customer deleted successfully.');
+        }
 
         return redirect()
             ->route('customers.index')

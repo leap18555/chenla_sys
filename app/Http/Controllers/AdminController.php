@@ -6,9 +6,17 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    public function admin_dashboard()
+    public function admin_dashboard(Request $request)
     {
-        return view('admin.dashboard');
+        $user = $request->user();
+
+        if ($this->isApiRequest($request)) {
+            return $this->apiSuccess([
+                'user' => $user,
+            ], 'Admin dashboard retrieved successfully.');
+        }
+
+        return view('admin.dashboard', compact('user'));
     }
 
   
