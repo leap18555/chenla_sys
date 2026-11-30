@@ -104,7 +104,7 @@ routes/
 
 ## Default Seeded Accounts
 
-`DatabaseSeeder` creates three demo accounts (password for all: `leap18`):
+`DatabaseSeeder` creates three demo accounts (password for all: ``):
 
 | Role | Name | Email | Password | Role ID |
 | :--- | :--- | :--- | :--- | :--- |
